@@ -1,5 +1,45 @@
-import string
-ALPHA = string.ascii_uppercase
+
+import unicodedata
+
+ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def normaliser(texte):
+    """Majuscules, accents retirés (é -> E)."""
+    texte = unicodedata.normalize("NFD", texte.upper())
+    return "".join(c for c in texte if unicodedata.category(c) != "Mn")
+
+def _vigenere(texte, cle, sens):
+    texte, cle = normaliser(texte), normaliser(cle)
+    cle = "".join(c for c in cle if c in ALPHA)
+    res, i = [], 0
+    for c in texte:
+        if c in ALPHA:                       # seules les lettres consomment la clé
+            d = ALPHA.index(cle[i % len(cle)])
+            res.append(ALPHA[(ALPHA.index(c) + sens * d) % 26])
+            i += 1
+        else:                                # espaces, chiffres, ponctuation : tels quels
+            res.append(c)
+    return "".join(res)
+
+def vigenere_chiffrer(texte, cle):
+    return _vigenere(texte, cle, +1)
+
+def vigenere_dechiffrer(texte, cle):
+    return _vigenere(texte, cle, -1)
+
+def casseur_vigenere(texte, L):
+    """Retrouve la clé de longueur L (lettre la plus fréquente de chaque colonne = E)."""
+    lettres = [c for c in normaliser(texte) if c in ALPHA]
+    cle = ""
+    for j in range(L):
+        colonne = lettres[j::L]
+        freq = {c: colonne.count(c) for c in ALPHA}
+        plus_frequente = max(ALPHA, key=lambda c: freq[c])
+        decalage = (ALPHA.index(plus_frequente) - ALPHA.index("E")) % 26
+        cle += ALPHA[decalage]
+    return cle
+
+
 
 # ---------- César ----------
 def cesar_chiffrer(msg, k):
@@ -47,4 +87,7 @@ if __name__ == "__main__":
     assert subst_dechiffrer("QZZQJXT", cle) == "ATTAQUE"
     assert transpo_chiffrer("RENDEZVOUSAMIDI", "PORTE") == "ESIEVMRZANOIDUD"
     assert transpo_dechiffrer("ESIEVMRZANOIDUD", "PORTE") == "RENDEZVOUSAMIDI"
+    assert vigenere_chiffrer("ATTAQUE A L'AUBE", "CLE") == "CEXCBYG L P'CFFG"
+    assert vigenere_chiffrer("LA CLE, 14H", "TP") == "EP VAX, 14W"
+    assert vigenere_dechiffrer("CEXCBYG L P'CFFG", "CLE") == "ATTAQUE A L'AUBE"
     print("Tous les tests passent ✅")
