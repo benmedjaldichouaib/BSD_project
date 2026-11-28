@@ -10,6 +10,7 @@ Outil de chiffrement et de cassage de codes classiques, écrit en Python **sans 
 | Fichier | Rôle |
 |---|---|
 | `cryptobox.py` | L'outil : toutes les fonctions de chiffrement, déchiffrement et cassage, plus les tests |
+| `challenge.py` | Script qui résout questions du challenge TP1 avec l'outil |
 | `challenge2.py` | Script qui résout les trois questions du challenge TP2 avec l'outil |
 | `casseur.txt` | Texte chiffré du challenge « casseur » (longueur de clé connue) |
 | `bonus.txt` | Texte chiffré du bonus (longueur de clé inconnue) |
